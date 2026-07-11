@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Dark is default; `.light` on <html> flips the palette.
+ * Saturated visualizer state colors (sky/emerald/rose/amber/indigo) are used
+ * directly by the viz components — only neutrals, brand, and accents live here.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-strong: var(--surface-strong);
+  --color-surface-strong-hover: var(--surface-strong-hover);
+  --color-edge: var(--edge);
+  --color-edge-strong: var(--edge-strong);
+  --color-canvas: var(--canvas);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  color-scheme: dark;
+  --background: #07080c;
+  --foreground: #e8eaf0;
+  --surface: #14161f;
+  --surface-hover: #1b1e29;
+  --surface-strong: rgba(255, 255, 255, 0.08);
+  --surface-strong-hover: rgba(255, 255, 255, 0.15);
+  --edge: rgba(255, 255, 255, 0.1);
+  --edge-strong: rgba(255, 255, 255, 0.24);
+  --canvas: rgba(0, 0, 0, 0.3);
+  --accent: #fbbf24;
+  --danger: #fb7185;
+  --brand: #818cf8;
+  --brand-2: #c084fc;
+  --glass: rgba(12, 14, 21, 0.82);
+  --glow-1: rgba(99, 102, 241, 0.2);
+  --glow-2: rgba(168, 85, 247, 0.14);
+}
+
+:root.light {
+  color-scheme: light;
+  --background: #eef0f5;
+  --foreground: #191c26;
+  --surface: #ffffff;
+  --surface-hover: #ffffff;
+  --surface-strong: rgba(15, 23, 42, 0.055);
+  --surface-strong-hover: rgba(15, 23, 42, 0.1);
+  --edge: rgba(15, 23, 42, 0.1);
+  --edge-strong: rgba(15, 23, 42, 0.22);
+  --canvas: rgba(15, 23, 42, 0.04);
+  --accent: #b45309;
+  --danger: #e11d48;
+  --brand: #6366f1;
+  --brand-2: #9333ea;
+  --glass: rgba(255, 255, 255, 0.82);
+  --glow-1: rgba(99, 102, 241, 0.12);
+  --glow-2: rgba(168, 85, 247, 0.1);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Ambient background glow — fixed so it stays put while content scrolls. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55rem 55rem at 12% -12%, var(--glow-1), transparent 60%),
+    radial-gradient(48rem 48rem at 105% -5%, var(--glow-2), transparent 55%);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 40%, transparent);
+}
+
+/* Slim, themed scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-strong) transparent;
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--edge-strong);
+  border-radius: 9999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+/* ---- Reusable component classes ---------------------------------------- */
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    background 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--edge-strong);
+  background: var(--surface-hover);
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+}
+
+.brand-gradient {
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+}
+
+.brand-text {
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.6rem;
+  font-weight: 500;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    filter 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.btn-ghost {
+  background: var(--surface-strong);
+  border: 1px solid transparent;
+  color: var(--foreground);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-strong-hover);
+}
+.btn-ghost:disabled {
+  opacity: 0.4;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6366f1, #a855f7);
+  color: #fff;
+  box-shadow: 0 8px 24px -10px rgba(99, 102, 241, 0.8);
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.btn-primary:disabled {
+  opacity: 0.55;
+}
+
+/* Range inputs styled to the brand. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--surface-strong);
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  border: 2px solid var(--background);
+  box-shadow: 0 0 0 1px var(--edge-strong);
+}
+input[type="range"]::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border: 2px solid var(--background);
+  border-radius: 9999px;
+  background: var(--brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
